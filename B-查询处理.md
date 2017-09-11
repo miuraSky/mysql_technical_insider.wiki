@@ -1,9 +1,9 @@
 # 逻辑查询
-  原书的此章节分解成11个小结，太多，看不下去。不过呢，我整理了一下，大概就是3-3原则
-  1. 生成待处理集
-     - 单表FROM
-     - (INNER|LEFT|RIGHT)JOIN的笛卡儿积操作
-     - FROM table t1, table t2, table t3... 简单粗暴的笛卡儿积，使用场景：学生成绩分级，student和grade必须全关联
+> 原书的此章节分解成11个小结，太多，看不下去。不过呢，我整理了一下，大概就是3-3原则
+1. 生成待处理集
+   - 单表FROM
+   - (INNER|LEFT|RIGHT)JOIN的笛卡儿积操作
+   - FROM table t1, table t2, table t3... 简单粗暴的笛卡儿积，使用场景：学生成绩分级，student和grade必须全关联
 
 ***
 
@@ -13,15 +13,14 @@
 ![全集](https://www.w3schools.com/sql/img_fulljoin.gif)
 
 ***
-
-  2. 过滤集合
-     - WHERE
-     - ON 
-     - GROUP BY和HAVING
-  3. 整理结果集
-     - DISTINCT
-     - ORDER BY
-       ```` 
+2. 过滤集合
+   - WHERE
+   - ON 
+   - GROUP BY和HAVING
+3. 整理结果集
+   - DISTINCT
+   - ORDER BY
+   ```` 
          -- 根据状态任意排序
          SELECT 
              t.*,
@@ -34,7 +33,7 @@
          FROM 
              table t  
          ORDER BY t.ord_status
-       ````
-     - LIMIT
+   ````
+   - LIMIT
 # 物理查询
-  - 大家都是玩索引的，后面详聊
+> 大家都是玩索引的，后面详聊
