@@ -21,6 +21,12 @@
   3. 整理结果集
      - DISTINCT
      - ORDER BY
-       > ```` hello ````
+       > ```` 
+         SELECT 
+             t.*,
+             t.status
+         FROM 
+             table t   
+         ````
      - LIMIT
 # 物理查询
