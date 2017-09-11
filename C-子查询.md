@@ -36,7 +36,8 @@ WHERE
   DATE_FORMAT(create_time, '%Y%m') IN (SELECT 
                                          MAX(create_time, '%Y%m')
                                        FROM order
-                                       GROUP BY DATE_FORMAT(create_time, '%Y%m')
+                                       GROUP BY 
+                                         DATE_FORMAT(create_time, '%Y%m')
                                       )
 ````
  
