@@ -23,3 +23,20 @@ HAVING COUNT(DISTINCT employee_id) = (SELECT
                                          county = 'USA'
                                       ) 
 ````
+
+> 每月最后实际订单日期的所有订单
+1. 一张订单表足矣
+2. 每月最后订单日期独立成一个子查询
+
+````
+SELECT 
+  * 
+FROM order
+WHERE 
+  DATE_FORMAT(create_time, '%Y%m') IN (SELECT 
+                                         MAX(create_time, '%Y%m')
+                                       FROM order
+                                       GROUP BY DATE_FORMAT(create_time, '%Y%m')
+                                      )
+````
+ 
