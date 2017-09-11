@@ -15,5 +15,11 @@
 ***
 
   2. 过滤集合
+     - WHERE
+     - ON 
+     - GROUP BY和HAVING
   3. 整理结果集
+     - DISTINCT
+     - ORDER BY
+     - LIMIT
 # 物理查询
