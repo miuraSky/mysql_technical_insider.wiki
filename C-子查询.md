@@ -9,7 +9,17 @@ SELECT
   custom_id
 FROM order
 WHERE 
-    empolyee_id IN (SELECT id FROM employee WHERE county = 'USA')
+    empolyee_id IN (SELECT 
+                      id 
+                    FROM employee 
+                    WHERE 
+                        county = 'USA'
+                    )
 GROUP BY custom_id
-HAVING COUNT(DISTINCT employee_id) = (SELECT COUNT(id) FROM employee WHERE county = 'USA') 
+HAVING COUNT(DISTINCT employee_id) = (SELECT 
+                                        COUNT(id) 
+                                      FROM employee 
+                                      WHERE 
+                                         county = 'USA'
+                                      ) 
 ````
