@@ -21,12 +21,19 @@
   3. 整理结果集
      - DISTINCT
      - ORDER BY
-       > ```` 
+       ```` 
+         -- 根据状态任意排序
          SELECT 
              t.*,
-             t.status
+             CASE t.status
+               WHEN '待检查' THEN '1'
+               WHEN '已损坏' THEN '2'
+               WHEN '检查完成' THEN '3'
+               ELSE '4' 
+             END AS ord_status
          FROM 
-             table t   
-         ````
+             table t  
+         ORDER BY t.ord_status
+       ````
      - LIMIT
 # 物理查询
