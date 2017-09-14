@@ -64,5 +64,6 @@ WHERE EXSIST (SELECT
                 DATE_FORMAT(gmt_create, '%Y%m') max_date 
               FROM order b 
               GROUP BY employee_id 
-              HAVING b.max_date = DATE_FORMAT(a.gmt_create, '%Y%m'));
+              HAVING b.max_date = DATE_FORMAT(a.gmt_create, '%Y%m')
+             );
 ````
