@@ -72,12 +72,14 @@ WHERE DATE_FORMAT(a.gmt_create, '%Y%m%d') =
 ````
 -- 分组查询使用派生表
 SELECT a.id, a.custom_id, a.employee_id, DATE_FORMAT(b.order_date, '%Y-%m-%d')
-FROM order_form a, (SELECT employee_id, MAX(gmt_create) order_date FROM order_form GROUP BY employee_id) b
-WHERE a.employee_id = b.employee_id AND DATE_FORMAT(a.gmt_create, '%Y%%m%d') = DATE_FORMAT(b.order_date, '%Y%m%d);
+FROM order_form a, 
+     (SELECT employee_id, MAX(gmt_create) order_date FROM order_form GROUP BY employee_id) b
+WHERE a.employee_id = b.employee_id 
+  AND DATE_FORMAT(a.gmt_create, '%Y%%m%d') = DATE_FORMAT(b.order_date, '%Y%m%d);
 ````
 
 > 每个员工最大日期订单日期的最后的订单
-  
+       
 ## 总结
   1. 其实，不管是mysql，或者postgreSQL，更甚至于oracle，笛卡尔积运算、索引查询都是差不多的，它们之间差别对于开发人员而言，就是SQL优
      化、函数功能、支持特性等等。例如：分页、嵌套查询、子查询、派生表、临时表，不同的数据库有不同的优势，一般而言是越贵的数据库越好用。
