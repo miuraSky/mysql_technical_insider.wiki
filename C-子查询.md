@@ -59,11 +59,26 @@ WHERE EXSIST (
 ## 相关子查询
 > 每个员工最大日期订单日期的订单
 ````
+-- 性能底，子查询涉及到分组则应该把分组结果提出到派生表中
 SELECT * FROM order a
-WHERE EXSIST (SELECT 
-                DATE_FORMAT(gmt_create, '%Y%m') max_date 
-              FROM order b 
-              GROUP BY employee_id 
-              HAVING b.max_date = DATE_FORMAT(a.gmt_create, '%Y%m')
-             );
+WHERE DATE_FORMAT(a.gmt_create, '%Y%m%d') =
+   (SELECT DATE_FORMAT(MAX(gmt_create), '%Y%m%d') 
+    FROM order b
+    WHERE a.employee_id = b.employee_id 
+    GROUP BY employee_id 
+    );
 ````
+
+````
+-- 分组查询使用派生表
+SELECT a.id, a.custom_id, a.employee_id, DATE_FORMAT(b.order_date, '%Y-%m-%d')
+FROM order_form a, (SELECT employee_id, MAX(gmt_create) order_date FROM order_form GROUP BY employee_id) b
+WHERE a.employee_id = b.employee_id AND DATE_FORMAT(a.gmt_create, '%Y%%m%d') = DATE_FORMAT(b.order_date, '%Y%m%d);
+````
+
+> 每个员工最大日期订单日期的最后的订单
+  
+  1. 其实，不管是mysql，或者postgreSQL，更甚至于oracle，笛卡尔积运算、索引查询都是差不多的，它们之间差别对于开发人员而言，就是SQL优
+     化、函数功能、支持特性等等。例如：分页、嵌套查询、子查询、派生表、临时表，不同的数据库有不同的优势，一般而言是越贵的数据库越好用。
+  2. 也就是说，SQL最靠谱的优化方案就是通过笛卡尔积和索引解决。各种奇淫技巧只适用于特殊的数据库，而且很狭隘。
+  3. 精熟于业务，依靠索引和笛卡尔积，适当的使用分页和子查询才是SQL的关键
