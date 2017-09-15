@@ -148,6 +148,12 @@ WHERE EXISTS (SELECT * FROM order_form B WHERE A.customer_id = B.customer_id)
    SELECT 'C' NOT IN ('A', 'B', NULL) COL \G
    COL: NULL
    ````
+## 派生表
+  作者没有特别提这部分内容，就是说FROM里面的一张虚拟表，就是派生表了
+
+## 子查询可以解决的经典问题
+  没看明白，倒是朦胧的感觉到id INT UNSIGNED AUTO_INCREMENT的作用。其实，我还是觉得没啥用。
+
 ## 总结
   1. 不管是mysql，或者postgreSQL，更甚至于oracle，笛卡尔积运算、索引查询都是差不多的，它们之间差别对于开发人员而言，就是SQL优
      化、函数功能、支持特性等等。例如：分页、嵌套查询、子查询、派生表、临时表，不同的数据库有不同的优势，一般而言是越贵的数据库越好用。
