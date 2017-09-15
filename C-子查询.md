@@ -75,7 +75,7 @@ SELECT a.id, a.custom_id, a.employee_id, DATE_FORMAT(b.order_date, '%Y-%m-%d')
 FROM order_form a, 
      (SELECT employee_id, MAX(gmt_create) order_date FROM order_form GROUP BY employee_id) b
 WHERE a.employee_id = b.employee_id 
-  AND DATE_FORMAT(a.gmt_create, '%Y%%m%d') = DATE_FORMAT(b.order_date, '%Y%m%d);
+  AND DATE_FORMAT(a.gmt_create, '%Y%%m%d') = DATE_FORMAT(b.order_date, '%Y%m%d');
 ````
 
 > 每个员工最大日期订单日期的最后的订单
