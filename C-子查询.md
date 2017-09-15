@@ -59,7 +59,7 @@ WHERE EXSIST (
 ## 相关子查询
 > 每个员工最大日期订单日期的订单
 ````
--- 性能底，子查询涉及到分组则应该把分组结果提出到派生表中
+-- 性能低，子查询涉及到分组则应该把分组结果提出到派生表中
 SELECT * FROM order a
 WHERE DATE_FORMAT(a.gmt_create, '%Y%m%d') =
    (SELECT DATE_FORMAT(MAX(gmt_create), '%Y%m%d') 
@@ -79,9 +79,77 @@ WHERE a.employee_id = b.employee_id
 ````
 
 > 每个员工最大日期订单日期的最后的订单
-       
+
+````
+-- 嵌套子查询，查询效率: M * N * P
+SELECT order_id, customer_id, employee_id, order_date, required_date
+FROM orders A
+WHERE order_date = (
+    SELECT MAX(order_date) FROM orders B 
+    WHERE A.employee_id = B.employee_id
+      AND A.order_id = (SELECT MAX(order_id) FROM orders C WHERE A.employee_id = c.employee_id)
+);
+````       
+
+````
+-- 相关子查询, 查询效率: M * N + M * P
+SELECT order_id, customer_id, employee_id, order_date, required_date
+FROM orders A
+WHERE order_date = (SELECT MAX(order_date) FROM orders B WHERE A.employee_id = B.employee_id)
+  AND order_id = (SELECT MAX(order_id) FROM orders B WHERE A.employee_id = B.employee_id);
+````
+
+````
+-- 派生表，笛卡尔积: M + N + P
+SELECT C.order_id, A.customer_id, A.employee_id, B.order_date, A.required_date
+FROM orders A,
+     (SELECT employee_id, MAX(order_date) FROM orders GROUP BY employee_id) B,
+     (SELECT employee_id, MAX(order_id) FROM orders GROUP BY employee_id) C
+WHERE A.employee_id = B.employee_id,
+      A.employee_id = C.employee_id,
+      A.order_date = B.order_date,
+      A.order_id = C.order_id
+````
+
+## EXISTS谓词
+> 来自西班牙(Spain)且有过订单的消费者
+
+````
+SELECT customer_id, company_name
+FROM customer A
+WHERE EXISTS (SELECT * FROM order_form B WHERE A.customer_id = B.customer_id)
+````
+### EXISTS、NOT EXISTS和IN、NOT IN在逻辑判断的区别
+   1. EXISTS和NOT EXISTS是返回TRUE、FALSE
+   2. IN和NOT IN返回TRUE、FALSE、UNKNOWN(对NULL的任何逻辑毕竟都返回UNKNOWN)
+### EXISTS、NOT EXISTS和IN、NOT IN对于输入列表中的NULL值逻辑操作
+   1. IN与EXISTS相同: EXISTS返回TRUE、FALSE，IN返回TRUE、UNKNOWN。由于过滤器对UNKNOWN处理方式与FALSE相同，所以IN实际逻辑返回
+      TRUE、FALSE
+   2. NOT IN和NOT EXISTS不同：NOT EXISTS返回TRUE、FALSE，NOT IN返回UNKNOWN、FALSE。同理，NOT IN实际返回FALSE、FALSE。
+
+   ````
+   -- NULL与任何值比较都是返回UNKNOWN，而UNKNOWN在集合中的显示结果就是NULL
+   SELECT NULL IN ('A', 'B', NULL) COL \G
+   COL: NULL
+
+   SELECT NULL NOT IN ('A', 'B', NULL) COL \G
+   COL: NULL
+  
+   -- 当IN和NOT IN的结果集依赖于UNKNOWN时则返回NULL，否则返回1和0（分别代表TRUE和FALSE）
+   SELECT 'C' IN ('A', 'B') COL \G
+   COL: 0
+   
+   SELECT 'C' NOT IN ('A', 'B') COL \G
+   COL: 1
+
+   SELECT 'C' IN ('A', 'B', NULL) COL \G
+   COL: NULL
+
+   SELECT 'C' NOT IN ('A', 'B', NULL) COL \G
+   COL: NULL
+   ````
 ## 总结
-  1. 其实，不管是mysql，或者postgreSQL，更甚至于oracle，笛卡尔积运算、索引查询都是差不多的，它们之间差别对于开发人员而言，就是SQL优
+  1. 不管是mysql，或者postgreSQL，更甚至于oracle，笛卡尔积运算、索引查询都是差不多的，它们之间差别对于开发人员而言，就是SQL优
      化、函数功能、支持特性等等。例如：分页、嵌套查询、子查询、派生表、临时表，不同的数据库有不同的优势，一般而言是越贵的数据库越好用。
-  2. 也就是说，SQL最靠谱的优化方案就是通过笛卡尔积和索引解决。各种奇淫技巧只适用于特殊的数据库，而且很狭隘。
+  2. SQL最靠谱的优化方案就是通过笛卡尔积和索引解决。各种奇淫技巧只适用于特殊的数据库，而且很狭隘。
   3. 精熟于业务，依靠索引和笛卡尔积，适当的使用分页和子查询才是SQL的关键
